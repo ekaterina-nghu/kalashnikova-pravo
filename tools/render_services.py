@@ -1,4 +1,5 @@
 """Build static service pages: python3 tools/render_services.py."""
+from datetime import date
 from html import escape
 import json
 from pathlib import Path
@@ -151,7 +152,11 @@ def editorial_pages(pages, articles, header):
             sections.append(f'<section id="step-{i}"><h2>{escape(name)}</h2><p>{escape(paragraph)}</p></section>')
         sections.append('<section class="check"><h2>Что проверить</h2><ul>' + items(article['check']) + '</ul></section>')
         sources = ''.join(f'<li><a href="{escape(link)}">{escape(name)}</a></li>' for name, link in article['sources'])
-        sections.append(f'<section><h2>Правовые источники</h2><p>Проверено <time datetime="{article["reviewed"]}">27 ноября 2026 года</time>.</p><ul>{sources}</ul></section>')
+        reviewed = date.fromisoformat(article['reviewed'])
+        months = ('января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+                  'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря')
+        display_date = f'{reviewed.day} {months[reviewed.month - 1]} {reviewed.year} года'
+        sections.append(f'<section><h2>Правовые источники</h2><p>Проверено <time datetime="{reviewed}">{display_date}</time>.</p><ul>{sources}</ul></section>')
         cards = ''.join(service_card(slug) for slug in article['services'])
         sections.append(f'<section><h2>Помощь по этой теме</h2><ul class="directory in-article">{cards}</ul></section></article></div>')
         save(route, heading + ' | Правовой кабинет', article['description'], heading, article['topic'],
