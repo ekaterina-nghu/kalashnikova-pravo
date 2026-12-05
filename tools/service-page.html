@@ -50,9 +50,9 @@ $schema
         <li>Высшее юридическое образование</li><li>Работа по договору</li>
         <li>Чек об оплате</li><li>Стоимость согласуем заранее</li>
       </ul></div>
-      <section class="wrap band two" id="pricing">
+      <section class="wrap band $pricing_layout" id="pricing">
         <div><h2>Стоимость и состав работы</h2><p>При первом обращении бесплатно уточню задачу. Состав работы, цену и срок согласуем до начала.</p></div>
-        <dl class="rates">$rates</dl>
+        $pricing
       </section>
       <div class="tint"><div class="wrap band pair">
         <section><h2>Когда стоит обратиться</h2><ul>$situations</ul></section>
@@ -65,7 +65,7 @@ $schema
         <a href="/#about">Подробнее о моей практике</a>
       </div></section>
       <div class="ink" id="contact"><section class="wrap band two">
-        <div><h2>Обсудить $contact</h2><p>Напишите, что произошло, чего хотите добиться и есть ли важная дата.</p></div>$buttons
+        <div><h2>Обсудить $contact</h2><p>$prompt</p></div>$buttons
       </section></div>
       <section class="wrap band related"><h2>Связанные услуги</h2><nav aria-label="Связанные услуги">$related</nav></section>
 $reading

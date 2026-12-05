@@ -59,8 +59,21 @@ def render(page, pages, template, header, articles):
     url = f"{BASE}/uslugi/{page['slug']}/"
     parts = {key: escape(page[key]) for key in ('label', 'title', 'description', 'intro', 'contact')}
     parts.update({key: items(page[key]) for key in ('outputs', 'situations', 'docs', 'steps')})
-    parts['rates'] = '\n'.join(f'<div><dt>{escape(name)}</dt><dd><strong>{price(amount)}</strong>'
-                              f'<p>{escape(note)}</p></dd></div>' for name, amount, note in page['rates'])
+    parts['prompt'] = escape(page.get('prompt', 'Напишите, что произошло, чего хотите добиться и есть ли важная дата.'))
+    parts['pricing_layout'] = 'two'
+    if 'comparison' in page:
+        cards = []
+        for index, (name, amount, _) in enumerate(page['rates'], start=1):
+            details = ''.join(f'<dt>{escape(row[0])}</dt><dd>{escape(row[index])}</dd>'
+                              for row in page['comparison'])
+            cards.append(f'<article><h3>{escape(name)}</h3><p class="starting">{price(amount)}</p>'
+                         f'<dl>{details}</dl></article>')
+        parts['pricing_layout'] = 'compare-pricing'
+        parts['pricing'] = '<div class="compare-cards">' + ''.join(cards) + '</div>'
+    else:
+        rates = '\n'.join(f'<div><dt>{escape(name)}</dt><dd><strong>{price(amount)}</strong>'
+                          f'<p>{escape(note)}</p></dd></div>' for name, amount, note in page['rates'])
+        parts['pricing'] = f'<dl class="rates">{rates}</dl>'
     parts['faq'] = '\n'.join(f'<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>'
                             for q, a in page['faq'])
     sources = ' · '.join(f'<a href="{escape(link)}">{escape(label)}</a>' for label, link in page['sources'])
@@ -135,8 +148,8 @@ def editorial_pages(pages, articles, header):
         sections.append(f'<section class="directory-group"><h2>{name}</h2><ul class="directory">{cards}</ul></section>')
     if len(entries) != len(pages) or len(set(entries)) != len(entries):
         raise ValueError('Каждая услуга должна входить в одну группу каталога')
-    save('/uslugi/', 'Юридические услуги и начальные цены | Екатерина Калашникова',
-         'Выберите, с чем нужна помощь. В каждой карточке указаны начальная стоимость, состав работы и документы для первого обращения.',
+    save('/uslugi/', 'Услуги юриста в Новосибирске — цены | Екатерина Калашникова',
+         'Юрист в Новосибирске и онлайн по России. Возражения на судебный приказ от 2 500 ₽, иск от 5 000 ₽. Выберите услугу и посмотрите, что входит в стоимость.',
          'Каталог юридических услуг', 'Новосибирск · Онлайн по России', ''.join(sections), entries)
 
     article_links = [(a['title'], f'/stati/{a["slug"]}/') for a in articles]
